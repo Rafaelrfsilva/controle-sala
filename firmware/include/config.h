@@ -6,7 +6,7 @@
 // 1 = usa Wi-Fi + Firebase (Sprint 2 em diante)
 // 0 = placa funciona sozinha, sem rede (Sprint 1)
 #ifndef HABILITAR_NUVEM
-#define HABILITAR_NUVEM 0
+#define HABILITAR_NUVEM 1
 #endif
 
 // ===== Pinos da BlackBoard Wisdom (diagrama oficial da RoboCore) =====
@@ -22,6 +22,7 @@
 #define PIN_BAR_50  4
 #define PIN_BAR_75  16
 #define PIN_BAR_100 17
+#define PIN_BUZZER  33   // conector RELAY SIGNAL (D33) - buzzer passivo
 
 // Ajuste se o hardware se comportar ao contrário
 #define BOTAO_ATIVO_LOW true    // botão lê LOW quando apertado (com INPUT_PULLUP)
@@ -33,6 +34,10 @@
 #define LIMIAR_PROXIMIDADE     60      // 0..255 - acima disso alguém está perto
 #define SLIDER_ZONA_MORTA      150     // 0..4095 - evita ruído do slider
 #define SLIDER_ESTAVEL_MS      1500    // tempo parado para confirmar novo limite
+
+// ===== Buzzer =====
+#define HABILITAR_BUZZER   1       // 0 = alarmes silenciosos
+#define BUZZER_REPETE_MS   10000   // repete o aviso enquanto o alarme não for reconhecido
 
 // ===== Alarmes =====
 #define TEMPO_ALARME_RUIDO_MS  10000    // ruído acima do limite por 10 s

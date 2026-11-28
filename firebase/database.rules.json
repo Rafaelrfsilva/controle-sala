@@ -1,0 +1,46 @@
+{
+  "rules": {
+    "acl": {
+      "$deviceId": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "devices": {
+      "$deviceId": {
+        ".read": "auth != null && root.child('acl').child($deviceId).child(auth.uid).exists()",
+        ".write": "auth != null && root.child('acl').child($deviceId).child(auth.uid).exists()",
+        "history": {
+          ".indexOn": ["ts"]
+        },
+        "events": {
+          ".indexOn": ["ts"]
+        },
+        "commands": {
+          ".indexOn": ["estado", "criadoEm"],
+          "$cmdId": {
+            ".validate": "newData.hasChildren(['tipo', 'valor', 'estado'])",
+            "tipo": {
+              ".validate": "newData.isString() && newData.val().matches(/^(led|mensagem|limite_ruido|limite_temp|reconhecer|perfil)$/)"
+            },
+            "estado": {
+              ".validate": "newData.isString() && newData.val().matches(/^(pendente|executado|erro)$/)"
+            }
+          }
+        },
+        "config": {
+          "perfil": {
+            ".validate": "newData.isString() && newData.val().matches(/^(estudos|academia|social)$/)"
+          },
+          "limRuido": {
+            ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 2000"
+          },
+          "tempMax": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() < 45"
+          }
+        }
+      }
+    }
+  }
+}
