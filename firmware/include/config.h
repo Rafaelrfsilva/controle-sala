@@ -6,7 +6,7 @@
 // 1 = usa Wi-Fi + Firebase (Sprint 2 em diante)
 // 0 = placa funciona sozinha, sem rede (Sprint 1)
 #ifndef HABILITAR_NUVEM
-#define HABILITAR_NUVEM 1
+#define HABILITAR_NUVEM 0
 #endif
 
 // ===== Pinos da BlackBoard Wisdom (diagrama oficial da RoboCore) =====
