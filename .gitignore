@@ -1,0 +1,19 @@
+# Credenciais (RNF04) - nunca versionar
+firmware/include/secrets.h
+dashboard/firebase-config.js
+*.env
+serviceAccount*.json
+
+# PlatformIO / editores
+firmware/.pio/
+.vscode/
+*.code-workspace
+
+# Firebase CLI
+.firebase/
+.firebaserc
+firebase-debug.log
+
+# Sistema
+.DS_Store
+Thumbs.db
