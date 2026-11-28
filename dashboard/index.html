@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor de Conforto da Sala</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ===== Login ===== -->
+<section id="login" class="login">
+  <h1>Monitor de Conforto da Sala</h1>
+  <form id="form-login">
+    <input id="email" type="email" placeholder="E-mail" required autocomplete="username">
+    <input id="senha" type="password" placeholder="Senha" required autocomplete="current-password">
+    <button type="submit">Entrar</button>
+    <p id="erro-login" class="erro"></p>
+  </form>
+</section>
+
+<!-- ===== Aplicação ===== -->
+<main id="app" hidden>
+  <header>
+    <h1>Monitor de Conforto da Sala</h1>
+    <div class="topo">
+      <span id="status-dispositivo" class="badge offline">offline</span>
+      <small id="visto"></small>
+      <small id="usuario"></small>
+      <button id="sair" class="secundario">Sair</button>
+    </div>
+  </header>
+
+  <div id="banner-alarme" class="banner" hidden>
+    <strong>ALARME:</strong> <span id="alarme-tipo"></span>
+    <span id="alarme-rec"></span>
+    <button id="btn-reconhecer-banner">Reconhecer</button>
+  </div>
+
+  <!-- Tempo real -->
+  <section class="cards">
+    <div class="card"><small>Temperatura</small><b id="v-temp">--</b><span>°C</span></div>
+    <div class="card"><small>Umidade</small><b id="v-umid">--</b><span>%</span></div>
+    <div class="card"><small>Luminosidade</small><b id="v-luz">--</b><span>lux aprox.</span></div>
+    <div class="card"><small>Ruído</small><b id="v-ruido">--</b><span>nível relativo</span></div>
+    <div class="card"><small>Vibração</small><b id="v-vib">--</b><span>g</span></div>
+    <div class="card"><small>Conforto</small><b id="v-conforto">--</b><span>de 4</span></div>
+    <div class="card"><small>Perfil de uso</small><b id="v-perfil" class="menor">--</b><span>define os limites</span></div>
+    <div class="card"><small>Estado</small><b id="v-nivel">--</b><span id="v-ts"></span></div>
+  </section>
+
+  <div class="grade">
+    <!-- Comandos -->
+    <section class="painel">
+      <h2>Comandos</h2>
+      <div class="cmd">
+        <label>Perfil de uso</label>
+        <select id="cmd-perfil">
+          <option value="estudos">Sala de estudos</option>
+          <option value="academia">Academia</option>
+          <option value="social">Área social</option>
+        </select>
+        <button data-cmd="perfil">Aplicar</button>
+      </div>
+      <div class="cmd">
+        <label>Cor do LED (60 s)</label>
+        <select id="cmd-led">
+          <option value="auto">automático</option>
+          <option>vermelho</option><option>verde</option><option>azul</option>
+          <option>amarelo</option><option>ciano</option><option>magenta</option>
+          <option>branco</option><option>apagado</option>
+        </select>
+        <button data-cmd="led">Enviar</button>
+      </div>
+      <div class="cmd">
+        <label>Mensagem no OLED</label>
+        <input id="cmd-mensagem" maxlength="60" placeholder="Ex.: Prova em 10 min">
+        <button data-cmd="mensagem">Enviar</button>
+      </div>
+      <div class="cmd">
+        <label>Limite de ruído (50–2000)</label>
+        <input id="cmd-limite_ruido" type="number" min="50" max="2000" step="10">
+        <button data-cmd="limite_ruido">Enviar</button>
+      </div>
+      <div class="cmd">
+        <label>Temperatura máxima (°C)</label>
+        <input id="cmd-limite_temp" type="number" min="15" max="44" step="0.5">
+        <button data-cmd="limite_temp">Enviar</button>
+      </div>
+      <div class="cmd">
+        <label>Alarme</label>
+        <button data-cmd="reconhecer">Reconhecer alarme</button>
+      </div>
+      <p class="config" id="config-atual"></p>
+
+      <h3>Últimos comandos</h3>
+      <table class="tabela">
+        <thead><tr><th>Hora</th><th>Comando</th><th>Estado</th><th>Resultado</th><th>Latência</th></tr></thead>
+        <tbody id="lista-comandos"></tbody>
+      </table>
+    </section>
+
+    <!-- Eventos -->
+    <section class="painel">
+      <h2>Eventos</h2>
+      <table class="tabela">
+        <thead><tr><th>Hora</th><th>Tipo</th><th>Valor</th><th>Reconhecido</th></tr></thead>
+        <tbody id="lista-eventos"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Histórico -->
+  <section class="painel">
+    <div class="linha">
+      <h2>Histórico</h2>
+      <select id="periodo">
+        <option value="900000">15 min</option>
+        <option value="3600000" selected>1 hora</option>
+        <option value="21600000">6 horas</option>
+        <option value="86400000">24 horas</option>
+        <option value="604800000">7 dias</option>
+      </select>
+      <button id="csv" class="secundario">Exportar CSV</button>
+      <small id="qtd-pontos"></small>
+    </div>
+    <div class="graficos">
+      <div><canvas id="g-clima"></canvas></div>
+      <div><canvas id="g-luz"></canvas></div>
+      <div><canvas id="g-ruido"></canvas></div>
+    </div>
+  </section>
+</main>
+
+<div id="aviso" class="aviso" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
