@@ -385,7 +385,9 @@ static void tarefaNuvem(void*) {
     if (idToken.isEmpty() || (int32_t)(agora - tokenValidoAte) > 0) {
       if (!autenticar()) {
         marcarNuvem(false);
-        vTaskDelay(pdMS_TO_TICKS(5000));
+        // Espera 60 s antes de tentar de novo: tentativas seguidas com senha
+        // errada fazem o Firebase bloquear o usuário (TOO_MANY_ATTEMPTS)
+        vTaskDelay(pdMS_TO_TICKS(60000));
         continue;
       }
     }
