@@ -1,6 +1,6 @@
 # Monitor de Conforto da Sala
 
-Equipe: NOME 1, NOME 2 | Data: 28/11/2026 | Versão do documento: 1.0
+Equipe: Carlos Rocha, Nathalia Albuquerque, Douglaas Santos, Wendel Maciel, Juracy Alexandre, Rafael Rodrigues | Data: 28/11/2026 | Versão do documento: 1.0
 
 ## 1. Descrição
 

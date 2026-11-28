@@ -96,8 +96,12 @@ No dashboard há valores em tempo real, indicador online/offline, alarme em dest
 
 ## Autores
 
-- NOME 1 (usuário Git)
-- NOME 2 (usuário Git)
+- Carlos Rocha - [caor@cesar.school](mailto:caor@cesar.school)
+- Nathalia Albuquerque - [nfa3@cesar.school](mailto:nfa3@cesar.school)
+- Douglaas Santos - [das7@cesar.school](mailto:das7@cesar.school)
+- Wendel Maciel - [fwlm@cesar.school](mailto:fwlm@cesar.school)
+- Juracy Alexandre - [jadj@cesar.school](mailto:jadj@cesar.school)
+- Rafael Rodrigues - [rrfs@cesar.school](mailto:rrfs@cesar.school)
 
 ## Uso de IA generativa
 
