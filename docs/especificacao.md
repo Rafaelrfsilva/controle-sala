@@ -10,7 +10,7 @@ Equipe: NOME 1, NOME 2 | Data: 28/11/2026 | Versão do documento: 1.0
 
 **Problema.** Não existe um indicador objetivo e visível do conforto da sala, nem registro histórico para justificar ações (ligar o ar, trocar lâmpadas, mudar a turma de sala). Também não há aviso quando o equipamento é mexido ou derrubado.
 
-**Solução proposta.** A BlackBoard Wisdom fica na sala, mede temperatura, umidade, luz e ruído e mostra um índice de conforto de 0 a 4. Um LED RGB indica normal, atenção ou alarme, e o OLED permite navegar por telas usando gestos ou o botão. Os dados vão para o Firebase, e um dashboard web mostra os valores em tempo real, o histórico e os alarmes. O dashboard também envia comandos à placa: cor do LED, mensagem no OLED, limites e reconhecimento de alarme.
+**Solução proposta.** A BlackBoard Wisdom fica no ambiente, mede temperatura, umidade, luz e ruído e mostra um índice de conforto de 0 a 4. Um LED RGB indica normal, atenção ou alarme, e o OLED permite navegar por telas usando gestos ou o botão. Os dados vão para o Firebase, e um dashboard web mostra os valores em tempo real, o histórico e os alarmes. O dashboard também envia comandos à placa: cor do LED, mensagem no OLED, limites e reconhecimento de alarme.
 
 ## 2. Ideação
 
@@ -31,8 +31,9 @@ Ideias consideradas (geradas pela dupla, com apoio de IA, ver README):
 ## 3. O que a solução faz
 
 - Mede temperatura, umidade, luminosidade, nível relativo de ruído, proximidade, gestos e vibração.
+- Tem três **perfis de uso**, cada um com seus limites de conforto: **sala de estudos**, **academia** e **área social**. O perfil é escolhido na placa ou no dashboard.
 - Calcula um índice de conforto (0 a 4) e indica o estado no LED RGB e o nível de ruído no bargraph.
-- Oferece 6 telas no OLED (Resumo, Ambiente, Ruído, Alarme, Conexão, Mensagem), navegáveis por gesto ou botão.
+- Oferece 7 telas no OLED (Resumo, Ambiente, Ruído, Alarme, Conexão, Perfil, Mensagem), navegáveis por gesto ou botão.
 - Detecta três alarmes (ruído alto prolongado, temperatura fora da faixa, violação/queda da placa) e permite reconhecê-los por gesto, botão ou dashboard.
 - Permite ajustar o limite de ruído na placa (slider) e no dashboard.
 - Envia o estado atual a cada 5 s, grava histórico a cada 30 s e registra eventos no Firebase.
@@ -56,7 +57,7 @@ Ideias consideradas (geradas pela dupla, com apoio de IA, ver README):
 | F03 | Nível relativo de ruído com calibração do silêncio | Obrigatória | Microfone | v0.2.0 | Em silêncio o nível fica perto de 0; ao bater palmas sobe acima do limite |
 | F04 | Índice de conforto e estado no LED RGB | Obrigatória | LED RGB | v0.2.0 | 4/4 = verde, menos de 4 = amarelo, alarme = vermelho |
 | F05 | Nível de ruído no bargraph | Obrigatória | Bargraph | v0.2.0 | 3 LEDs acesos no limite, 4 LEDs acima do limite |
-| F06 | Navegação entre 6 telas | Obrigatória | Botão, gestos, OLED | v0.2.0 | Toque curto ou gesto para a direita avança uma tela; gesto para a esquerda volta |
+| F06 | Navegação entre 7 telas | Obrigatória | Botão, gestos, OLED | v0.2.0 | Toque curto ou gesto para a direita avança uma tela; gesto para a esquerda volta |
 | F07 | Tela acorda com aproximação | Obrigatória | Proximidade, OLED | v0.2.0 | Com a tela apagada (1 min sem uso), aproximar a mão acende o OLED |
 | F08 | Ajuste do limite de ruído na placa | Obrigatória | Slider, OLED | v0.2.0 | Mover o slider muda o limite na tela Ruído; após 1,5 s parado vira evento e vai à nuvem |
 | F09 | Alarme de violação (placa mexida ou derrubada) | Obrigatória | Acelerômetro | v0.2.0 | Sacudir a placa ativa o alarme "violacao" e o LED vermelho pisca |
@@ -69,6 +70,7 @@ Ideias consideradas (geradas pela dupla, com apoio de IA, ver README):
 | F16 | Gráficos de 3 grandezas com filtro de período | Obrigatória | Web | v0.4.0 | Escolher "15 min" ou "24 h" altera os gráficos de temperatura/umidade, luz e ruído |
 | F17 | Comandos: LED, mensagem, limite de ruído, temperatura máxima, reconhecer | Obrigatória | Web, LED RGB, OLED | v1.0.0 | Comando enviado aparece como "executado" com resultado e latência em até 5 s |
 | F18 | Alarme sinalizado no dashboard | Obrigatória | Web | v1.0.0 | Alarme ativo mostra faixa vermelha no dashboard em até 5 s |
+| F22 | Perfis de uso (estudos, academia, área social) | Obrigatória | Botão, OLED, Web | v1.0.0 | Segurar o botão na tela Perfil troca o perfil e os limites; o comando "perfil" do dashboard faz o mesmo e aparece em `config.perfil` |
 | F19 | Exportação CSV do histórico | Desejável | Web | v1.0.0 | Botão "Exportar CSV" baixa arquivo com as leituras do período |
 | F20 | Fila de eventos sem rede e reenvio | Desejável | Firebase | v1.0.0 | Eventos gerados offline aparecem no dashboard após a reconexão |
 | F21 | Dashboard publicado no Firebase Hosting e adaptado ao celular | Desejável | Web | v1.0.0 | Abrir a URL do Hosting no celular mostra o layout em uma coluna |
@@ -80,13 +82,13 @@ Ideias consideradas (geradas pela dupla, com apoio de IA, ver README):
 Mapa de telas (o cabeçalho mostra `W` = Wi-Fi ok, `N` = nuvem ok e a posição, ex. `3/6`):
 
 ```
-Resumo -> Ambiente -> Ruido -> Alarme -> Conexao -> Mensagem -> (volta ao Resumo)
+Resumo -> Ambiente -> Ruido -> Alarme -> Conexao -> Perfil -> Mensagem -> (volta ao Resumo)
 ```
 
 | Entrada | Função |
 |---|---|
 | Botão, toque curto | Próxima tela |
-| Botão, segurar 0,8 s | Reconhecer alarme |
+| Botão, segurar 0,8 s | Reconhecer alarme (na tela Perfil: troca o perfil de uso) |
 | Gesto para a direita / esquerda | Próxima / tela anterior |
 | Gesto para cima | Reconhecer alarme |
 | Gesto para baixo | Voltar ao Resumo |
@@ -129,6 +131,15 @@ Comandos (`commands/{id}`):
 | `limite_ruido` | número 50–2000 | Novo limite de ruído |
 | `limite_temp` | número (°C) | Nova temperatura máxima |
 | `reconhecer` | `true` | Reconhece o alarme ativo |
+| `perfil` | `estudos`, `academia`, `social` | Aplica os limites do perfil |
+
+Perfis de uso (valores iniciais; o slider e os comandos ajustam depois):
+
+| Perfil | Temperatura | Umidade máx. | Luz mín. | Limite de ruído | Justificativa |
+|---|---|---|---|---|---|
+| Sala de estudos | 20–25 °C | 65% | 300 lux | 300 | Concentração exige silêncio e boa iluminação para leitura |
+| Academia | 18–24 °C | 70% | 200 lux | 1200 | Esforço físico pede ambiente mais fresco; música e conversa são toleradas |
+| Área social | 20–27 °C | 70% | 100 lux | 800 | Conversa normal é esperada; luz ambiente mais baixa é aceitável |
 
 ## 7. Arquitetura e dados
 
@@ -158,7 +169,7 @@ devices/{deviceId}/
   history/{pushId}/   ts, temp, umid, luz, ruidoMedio, ruidoPico, conforto
   events/{pushId}/    ts, tipo, valor, reconhecido?, reconhecidoPor?, reconhecidoEm?
   commands/{pushId}/  tipo, valor, estado, criadoEm, criadoPor, executadoEm, resultado
-  config/    tempMin, tempMax, umidMax, luzMin, limRuido, origem, atualizadoEm
+  config/    perfil, tempMin, tempMax, umidMax, luzMin, limRuido, origem, atualizadoEm
 ```
 
 **Frequência de envio e justificativas:**
@@ -172,6 +183,7 @@ devices/{deviceId}/
 **Decisões do modelo:**
 
 - **Offline:** o dashboard considera a placa offline se `status.lastSeen` tiver mais de 15 s (3 envios perdidos).
+- **Perfil de uso:** aplicar um perfil substitui todos os limites pelos valores dele. Depois disso, o slider e os comandos ajustam limites individuais sem trocar o perfil.
 - **Conflito de limite:** vale a última alteração. O slider só altera o limite quando é mexido, então um limite vindo do dashboard não é sobrescrito pela posição parada do slider. Ao ligar, vale o `config` do banco. Se o slider foi mexido sem rede, a alteração local é enviada ao reconectar.
 - **Comando repetido:** a placa só busca comandos com `estado = pendente` e marca `executado` ou `erro` com o horário. Ela também guarda os 10 últimos IDs executados para não repetir um comando cuja confirmação falhou. Comandos com mais de 10 minutos são marcados como `erro: expirado`.
 - **Eventos rápidos:** gestos, botão, picos de ruído e vibração são detectados no loop local (sem esperar os 5 s) e enviados como eventos.
