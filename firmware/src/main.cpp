@@ -16,6 +16,7 @@
 #include <SparkFun_MMA8452Q.h>
 #include "config.h"
 #include "estado.h"
+#include "wisdom_som.h"
 #if HABILITAR_NUVEM
 #include "nuvem.h"
 #endif
@@ -76,6 +77,15 @@ bool refIniciada = false;
 bool proxAnterior = false;
 const char* pedidoReconhecerLocal = nullptr;
 int pedidoPerfilLocal = -1;
+uint32_t ultimoBipAlarme = 0;
+
+// Toca um som no buzzer (respeita HABILITAR_BUZZER)
+void tocar(WisdomSom::Tipo tipo, bool interromper = false) {
+#if HABILITAR_BUZZER
+  if (interromper) WisdomSom::parar();
+  WisdomSom::emitir(tipo);
+#endif
+}
 
 // ---------------------------------------------------------------
 // Funções públicas (declaradas em estado.h)
@@ -220,6 +230,11 @@ void iniciarAlarme(const char* tipo, const char* valor) {
   g.alarmeReconhecido = false;
   strlcpy(g.alarmeTipo, tipo, sizeof(g.alarmeTipo));
   emitirEvento(tipo, valor, true);
+  // Som diferente para cada alarme
+  if (strcmp(tipo, "violacao") == 0) tocar(WisdomSom::SILVO_LONGO, true);
+  else if (strcmp(tipo, "ruido_alto") == 0) tocar(WisdomSom::DUPLO_SILVO_BREVE, true);
+  else tocar(WisdomSom::PAPA_CAPIM, true);
+  ultimoBipAlarme = millis();
   tela = TELA_ALARME;
   interagiu();
 }
@@ -378,6 +393,9 @@ void setup() {
   accelOk = accel.begin(Wire, 0x1D) || accel.begin(Wire, 0x1C);
   Serial.printf("HTU21D:%d APDS9960:%d MMA8452Q:%d\n", htuOk, apdsOk, accelOk);
 
+#if HABILITAR_BUZZER
+  if (!WisdomSom::iniciar()) Serial.println("Falha no PWM do buzzer");
+#endif
   calibrarMicrofone();
   sliderRef = analogRead(PIN_SLIDER);   // posição inicial não muda o limite
   ultimaInteracao = millis();
@@ -390,10 +408,14 @@ void setup() {
 #if HABILITAR_NUVEM
   nuvemIniciar();
 #endif
+  tocar(WisdomSom::GALO_DE_CAMPINA);             // pronto
 }
 
 void loop() {
   uint32_t agora = millis();
+#if HABILITAR_BUZZER
+  WisdomSom::atualizar();                         // avança o som sem bloquear
+#endif
 
   // ---------- 1. Entradas rápidas ----------
   int acaoBotao = lerBotao();
@@ -504,6 +526,7 @@ void loop() {
     sliderPendente = false;
     pedidoPerfilLocal = -1;
     emitirEvento("perfil_placa", PERFIS[novo].id);
+    tocar(WisdomSom::BEM_TE_VI, true);
   }
   if (sliderPendente) {
     g.cfg.limRuido = sliderNovoLimite;            // mostra na hora
@@ -573,6 +596,7 @@ void loop() {
     if (g.alarmeAtivo && !g.alarmeReconhecido) {
       g.alarmeReconhecido = true;
       emitirEvento("reconhecimento", origem);
+      tocar(WisdomSom::SILVO_BREVE, true);       // confirma e silencia
     }
     g.pedidoReconhecer = false;
     pedidoReconhecerLocal = nullptr;
@@ -598,6 +622,12 @@ void loop() {
     acenderRGB(pisca ? COR_APAGADO : COR_VERMELHO);
   } else {
     acenderRGB(s.nivel == NIVEL_ATENCAO ? COR_AMARELO : COR_VERDE);
+  }
+
+  // Buzzer: repete o aviso enquanto o alarme não for reconhecido
+  if (s.alarmeAtivo && !s.alarmeReconhecido && agora - ultimoBipAlarme >= BUZZER_REPETE_MS) {
+    ultimoBipAlarme = agora;
+    tocar(WisdomSom::DUPLO_SILVO_BREVE);
   }
 
   // Bargraph = ruído em relação ao limite (4 LEDs = acima do limite)
