@@ -76,9 +76,11 @@ Para ajustar o comportamento sem mexer na lógica, use `firmware/include/config.
 | Gesto para cima / segurar o botão | Reconhece o alarme |
 | Aproximar a mão | Acende o OLED |
 | Slider | Ajusta o limite de ruído |
+| Tela **Perfil** + segurar o botão | Troca o perfil de uso (estudos → academia → área social) |
 
 - **LED RGB:** verde = conforto 4/4, amarelo = alguma condição fora, vermelho = alarme (pisca até ser reconhecido).
 - **Bargraph:** ruído em relação ao limite (4 LEDs = acima do limite).
+- **Perfis de uso:** sala de estudos (20–25 °C, ruído 300), academia (18–24 °C, ruído 1200) e área social (20–27 °C, ruído 800). Cada perfil define todos os limites, que depois podem ser ajustados pelo slider ou pelo dashboard.
 - **Alarmes:** ruído acima do limite por 5 s, temperatura fora da faixa por 10 s, ou placa sacudida/derrubada.
 
 No dashboard há valores em tempo real, indicador online/offline, alarme em destaque e comandos (cor do LED, mensagem no OLED, limite de ruído, temperatura máxima e reconhecer alarme), cada um com estado, resultado e latência. Também há eventos, gráficos de temperatura/umidade, luz e ruído com filtro de período, e exportação em CSV.
